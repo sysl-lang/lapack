@@ -34,15 +34,15 @@ struct Error derives Eq
         IllegalArgument(k) -> -i32(k)
         Shape(_) -> 0
 
-    to_string(self) -> string = self.cause match
-        Singular(i) -> s"${self.function}: ${self.routine}: matrix is singular (U($i,$i) = 0)"
-        NotPositiveDefinite(i) -> s"${self.function}: ${self.routine}: matrix is not positive definite (leading minor $i)"
-        NoConvergence(i) -> s"${self.function}: ${self.routine}: failed to converge (info $i)"
-        IllegalArgument(k) -> s"${self.function}: ${self.routine}: illegal value in argument $k"
-        Shape(what) -> s"${self.function}: $what"
-
 impl Display for Error
-    display(self, out: *Writer, fmt: FormatSpec) = display_str(self.to_string(), out, fmt)
+    display(self, out: *Writer, fmt: FormatSpec)
+        val text = self.cause match
+            Singular(i) -> s"${self.function}: ${self.routine}: matrix is singular (U($i,$i) = 0)"
+            NotPositiveDefinite(i) -> s"${self.function}: ${self.routine}: matrix is not positive definite (leading minor $i)"
+            NoConvergence(i) -> s"${self.function}: ${self.routine}: failed to converge (info $i)"
+            IllegalArgument(k) -> s"${self.function}: ${self.routine}: illegal value in argument $k"
+            Shape(what) -> s"${self.function}: $what"
+        display_str(text, out, fmt)
 
 /** A view `blas` refused to make, as a shape error — so `?` on `MatrixView.of(…)` works in a function
  * that answers this module's `Error`.
